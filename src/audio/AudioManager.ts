@@ -1,9 +1,9 @@
 import type { AudioPort, SoundName } from '../engine/types'
 
-// Vite 以 ?url 形式给出可访问 URL
+// Inline sound effects to avoid separate media requests that download managers can intercept.
 const soundUrls = import.meta.glob('./sounds/*.ogg', {
   eager: true,
-  query: '?url',
+  query: '?inline',
   import: 'default',
 }) as Record<string, string>
 

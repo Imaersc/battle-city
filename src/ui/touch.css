@@ -1,0 +1,160 @@
+#root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #000;
+}
+
+.touch-menu {
+  display: contents;
+}
+
+.screen,
+.battle-screen {
+  width: min(100%, calc(100vh * 16 / 15));
+  width: min(100%, calc(100dvh * 16 / 15));
+  height: auto;
+  aspect-ratio: 16 / 15;
+}
+
+.touch-battle-layout {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.battle-viewport {
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+.battle-viewport > .battle-screen {
+  width: min(100%, calc(100cqh * 16 / 15));
+}
+
+.battle-screen {
+  position: relative;
+  line-height: 0;
+}
+
+.battle-screen > svg,
+.battle-screen > div > canvas {
+  width: 100%;
+  height: auto;
+}
+
+body:has(.battle-screen) > .github-corner {
+  display: none;
+}
+
+.touch-controls {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .touch-battle-layout:has(.touch-controls) {
+    --touch-layout-width: min(100vw, 560px);
+    grid-template-rows: minmax(0, 2fr) minmax(112px, 1fr);
+    width: min(100%, 560px);
+    height: min(100vh, calc(var(--touch-layout-width) * 45 / 32));
+    height: max(
+      224px,
+      min(
+        calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)),
+        calc(var(--touch-layout-width) * 45 / 32)
+      )
+    );
+    margin-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  }
+
+  .touch-controls {
+    --touch-direction-size: clamp(44px, min(17cqw, calc((100cqh - 6px) / 2)), 76px);
+    display: grid;
+    grid-template-columns: auto minmax(44px, 1fr) auto;
+    align-items: center;
+    container-type: size;
+    gap: 6px;
+    padding: 8px clamp(6px, 2vw, 12px);
+    border-top: 1px solid #4a4032;
+    border-radius: 0 0 16px 16px;
+    background: #1e1a16;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .touch-directions {
+    display: grid;
+    grid-template-columns: repeat(3, var(--touch-direction-size));
+    grid-template-areas:
+      '. up .'
+      'left down right';
+    gap: 6px;
+  }
+
+  .touch-directions button:nth-child(1) {
+    grid-area: up;
+  }
+
+  .touch-directions button:nth-child(2) {
+    grid-area: left;
+  }
+
+  .touch-directions button:nth-child(3) {
+    grid-area: down;
+  }
+
+  .touch-directions button:nth-child(4) {
+    grid-area: right;
+  }
+
+  .touch-controls button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 4px 6px;
+    border: 2px solid #67553d;
+    border-radius: 6px;
+    background: #29241b;
+    color: #ffe2a3;
+    font-family: system-ui, sans-serif;
+    font-weight: 600;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .touch-directions button {
+    min-height: var(--touch-direction-size);
+    font-size: clamp(16px, 5cqw, 24px);
+  }
+
+  .touch-controls .touch-pause {
+    justify-self: center;
+    max-width: 100%;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  .touch-controls .touch-fire {
+    width: clamp(62px, min(23cqw, 100cqh), 104px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #51302a;
+    font-size: clamp(16px, 4cqw, 21px);
+  }
+
+  .touch-controls button[data-pressed] {
+    background: #ffca63;
+    color: #29241b;
+  }
+
+  .touch-controls button:disabled {
+    opacity: 0.55;
+  }
+}

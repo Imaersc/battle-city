@@ -31,6 +31,45 @@ pnpm build       # 按相对路径打包到 dist/，放在任意路径下都能�
 pnpm build:npm   # 按相对路径打包到 www/，npm 包用的就是它
 ```
 
+### Nginx 公开试玩
+
+运行 `pnpm build` 生成网页后，在部署目录执行：
+
+```bash
+mkdir -p staging/nginx
+nginx -p "$PWD/" -c deploy/public/nginx.conf -e stderr -t
+nginx -p "$PWD/" -c deploy/public/nginx.conf -e stderr -g 'daemon off;'
+```
+
+该配置只提供 `dist/` 中的游戏文件。访问 `http://127.0.0.1:8081/` 即可进入游戏，无需账号。已有站点占用 `8081` 时，先停止该站点。通过 Cloudflare Tunnel 发布时，将子域名路由指向 `http://127.0.0.1:8081`。
+
+### Windows 本机登录测试
+
+需要 Node.js 24、pnpm 和带有 `http_auth_request_module` 的 Nginx，命令均通过 PATH 调用。首次克隆后，在仓库根目录安装依赖并构建游戏：
+
+```powershell
+pnpm.cmd install --frozen-lockfile
+pnpm.cmd build
+```
+
+在仓库根目录启动两个服务：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\start.ps1
+```
+
+在仓库根目录关闭两个服务：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\stop.ps1
+```
+
+启动脚本同时启动认证后端和 Nginx。首次启动会提示输入测试账号及密码，后续启动复用项目内数据库。在浏览器打开 [本机测试入口](http://127.0.0.1:8081/)，返回 `/login` 可退出会话。关闭脚本停止该工作目录启动的两个服务。
+
+两个服务仅监听本机回环地址。运行文件位于 Git 忽略的 `staging/local-auth/`，账号数据库位于其中的 `data/`，目录权限授予初始化用户和 Windows 的 SYSTEM 账号。新克隆会在首次启动时创建自己的数据库。审计仅保存事件、时间和已知账号的内部 ID，会话首次打开游戏时记录一次。每次写入事件时清理超过 7 天的记录，最多保留 2000 条。
+
+在本机终端执行 `node deploy/local-auth/server.mjs audit`，可查看事件、UTC 时间和关联账号。失败事件中的账号是被尝试的账号，`game_opened` 中的账号已通过验证。
+
 ### 开发进度
 
 **Milestone 0.4.0（2026-09-28）**

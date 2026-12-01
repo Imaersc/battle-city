@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import {
   BLOCK_SIZE as B,
   FIELD_BLOCK_SIZE as FBZ,
+  SCREEN_HEIGHT,
+  SCREEN_WIDTH,
   TANK_LEVELS,
-  ZOOM_LEVEL,
 } from '../../engine/constants'
 import type { MapItemType, TankLevel } from '../../engine/types'
 import { stages as builtinStages } from '../../stages'
@@ -160,11 +161,11 @@ export default function Editor({ view }: { view: EditorView }) {
       bots: s.bots.map((g, i) => (i === index ? { ...g, ...patch } : g)),
     }))
 
-  const blockAt = (event: MouseEvent<SVGSVGElement>): number => {
-    const rect = event.currentTarget.getBoundingClientRect()
-    const row = Math.floor((event.clientY - rect.top) / ZOOM_LEVEL / B)
-    const col = Math.floor((event.clientX - rect.left) / ZOOM_LEVEL / B)
-    return row >= 0 && row < FBZ && col >= 0 && col < FBZ ? row * FBZ + col : -1
+  function _FindBlock(oEvent: MouseEvent<SVGSVGElement>): number {
+    const oRect = oEvent.currentTarget.getBoundingClientRect()
+    const nRow = Math.floor(((oEvent.clientY - oRect.top) * SCREEN_HEIGHT) / oRect.height / B)
+    const nCol = Math.floor(((oEvent.clientX - oRect.left) * SCREEN_WIDTH) / oRect.width / B)
+    return nRow >= 0 && nRow < FBZ && nCol >= 0 && nCol < FBZ ? nRow * FBZ + nCol : -1
   }
 
   const paint = (t: number) => {
@@ -552,17 +553,17 @@ export default function Editor({ view }: { view: EditorView }) {
     <Screen
       background="#333"
       onMouseDown={(e) => {
-        if (canPaint && blockAt(e) !== -1) pressedRef.current = true
+        if (canPaint && _FindBlock(e) !== -1) pressedRef.current = true
       }}
       onMouseMove={(e) => {
-        const t = blockAt(e)
+        const t = _FindBlock(e)
         if (t !== hovered) setHovered(t)
         if (canPaint && pressedRef.current) paint(t)
       }}
       onMouseUp={(e) => {
         const pressed = pressedRef.current
         pressedRef.current = false
-        if (canPaint && pressed) paint(blockAt(e))
+        if (canPaint && pressed) paint(_FindBlock(e))
       }}
       onMouseLeave={() => {
         pressedRef.current = false

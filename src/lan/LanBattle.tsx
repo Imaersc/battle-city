@@ -107,7 +107,7 @@ function BattleFrame({
   const pauseNotice =
     pausedBy != null && pausedBy !== role ? `${pausedBy === 'host' ? 'Ⅰp' : 'Ⅱp'} paused` : null
   return (
-    <div style={{ position: 'relative', lineHeight: 0 }}>
+    <div className="battle-screen">
       <div ref={containerRef} />
       {statistics != null && <StatisticsScene view={statistics.view} scores={statistics.scores} />}
       <BattleOverlay
