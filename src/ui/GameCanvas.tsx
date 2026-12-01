@@ -293,28 +293,30 @@ function Battle(props: {
 
   return (
     <div className="touch-battle-layout">
-      <div className="touch-battle-screen" style={{ position: 'relative', lineHeight: 0 }}>
-        <div ref={containerRef} />
-        {statistics != null && (
-          <StatisticsScene view={statistics.view} scores={statistics.scores} />
-        )}
-        <BattleOverlay
-          view={view}
-          pauseMenu={
-            paused
-              ? {
-                  controls,
-                  items: [
-                    { label: 'resume', onSelect: () => togglePauseRef.current?.() },
-                    { label: 'restart stage', onSelect: () => props.onLeave('restart') },
-                    { label: 'stage select', onSelect: () => props.onLeave('stage-select') },
-                    { label: 'title', onSelect: () => props.onLeave('title') },
-                  ],
-                }
-              : null
-          }
-          awaitingKey={awaitingKey}
-        />
+      <div className="battle-viewport">
+        <div className="battle-screen">
+          <div ref={containerRef} />
+          {statistics != null && (
+            <StatisticsScene view={statistics.view} scores={statistics.scores} />
+          )}
+          <BattleOverlay
+            view={view}
+            pauseMenu={
+              paused
+                ? {
+                    controls,
+                    items: [
+                      { label: 'resume', onSelect: () => togglePauseRef.current?.() },
+                      { label: 'restart stage', onSelect: () => props.onLeave('restart') },
+                      { label: 'stage select', onSelect: () => props.onLeave('stage-select') },
+                      { label: 'title', onSelect: () => props.onLeave('title') },
+                    ],
+                  }
+                : null
+            }
+            awaitingKey={awaitingKey}
+          />
+        </div>
       </div>
       {!props.multi && (
         <TouchControls
