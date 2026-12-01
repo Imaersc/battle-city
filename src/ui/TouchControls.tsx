@@ -16,6 +16,10 @@ interface TOUCH_CONTROLS_PROPS {
   fnTogglePause: () => void
 }
 
+function _FindGameButton(oTarget: EventTarget | null): HTMLButtonElement | null {
+  return oTarget instanceof Element ? oTarget.closest<HTMLButtonElement>('button[data-key]') : null
+}
+
 export default function TouchControls({
   oInput,
   oControl,
@@ -24,12 +28,13 @@ export default function TouchControls({
   bPaused,
   fnTogglePause,
 }: TOUCH_CONTROLS_PROPS) {
+  const oControlsRef = useRef<HTMLDivElement>(null)
   const mapPresses = useRef(new Map<number, TOUCH_PRESS>()).current
   const bCanPlay = bReady && !bPaused
   const strPauseLabel = bAwaitingGesture ? 'Tap to start' : bPaused ? 'Resume' : 'Pause'
 
   function _OnPointerDown(oEvent: PointerEvent<HTMLDivElement>) {
-    const elButton = (oEvent.target as HTMLElement).closest<HTMLButtonElement>('button[data-key]')
+    const elButton = _FindGameButton(oEvent.target)
     const strCode = elButton?.dataset.key
     if (bCanPlay && elButton && strCode && oEvent.button === 0 && oEvent.pointerType !== 'mouse') {
       const nPointerId = oEvent.pointerId
@@ -58,6 +63,21 @@ export default function TouchControls({
   function _OnContextMenu(oEvent: MouseEvent<HTMLDivElement>) {
     oEvent.preventDefault()
   }
+
+  useEffect(function _SuppressNativeHoldGestures() {
+    const elControls = oControlsRef.current
+
+    function _OnTouchStart(oEvent: TouchEvent) {
+      if (oEvent.cancelable && _FindGameButton(oEvent.target)) {
+        oEvent.preventDefault()
+      }
+    }
+
+    elControls?.addEventListener('touchstart', _OnTouchStart, { passive: false })
+    return function _StopSuppressingHoldGestures() {
+      elControls?.removeEventListener('touchstart', _OnTouchStart)
+    }
+  }, [])
 
   useEffect(
     function _WatchTouchLifecycle() {
@@ -96,6 +116,7 @@ export default function TouchControls({
 
   return (
     <div
+      ref={oControlsRef}
       className="touch-controls"
       role="group"
       aria-label="Touch controls"
@@ -119,14 +140,17 @@ export default function TouchControls({
           ▶
         </button>
       </div>
-      <div className="touch-actions">
-        <button type="button" onClick={fnTogglePause} disabled={!bReady && !bAwaitingGesture}>
-          {strPauseLabel}
-        </button>
-        <button type="button" data-key={oControl.fire} disabled={!bCanPlay}>
-          Fire
-        </button>
-      </div>
+      <button
+        className="touch-pause"
+        type="button"
+        onClick={fnTogglePause}
+        disabled={!bReady && !bAwaitingGesture}
+      >
+        {strPauseLabel}
+      </button>
+      <button className="touch-fire" type="button" data-key={oControl.fire} disabled={!bCanPlay}>
+        Fire
+      </button>
     </div>
   )
 }
