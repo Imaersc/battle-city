@@ -31,6 +31,18 @@ pnpm build       # 按相对路径打包到 dist/，放在任意路径下都能�
 pnpm build:npm   # 按相对路径打包到 www/，npm 包用的就是它
 ```
 
+### Nginx 公开试玩
+
+运行 `pnpm build` 生成网页后，在部署目录执行：
+
+```bash
+mkdir -p staging/nginx
+nginx -p "$PWD/" -c deploy/public/nginx.conf -e stderr -t
+nginx -p "$PWD/" -c deploy/public/nginx.conf -e stderr -g 'daemon off;'
+```
+
+该配置只提供 `dist/` 中的游戏文件。访问 `http://127.0.0.1:8081/` 即可进入游戏，无需账号。已有站点占用 `8081` 时，先停止该站点。通过 Cloudflare Tunnel 发布时，将子域名路由指向 `http://127.0.0.1:8081`。
+
 ### Windows 本机登录测试
 
 需要 Node.js 24、pnpm 和带有 `http_auth_request_module` 的 Nginx，命令均通过 PATH 调用。首次克隆后，在仓库根目录安装依赖并构建游戏：
